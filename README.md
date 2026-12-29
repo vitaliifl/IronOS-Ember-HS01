@@ -20,7 +20,24 @@ Open-source firmware for the FNIRSI HS-01 soldering iron with a new interface in
 
 ## Installing
 
-Download `HS01_V03.s19` from [Releases](../../releases). It is flashed with FNIRSI's own HS-01 Firmware Update Tool (Windows), through the stock bootloader.
+Download `HS01_V03.s19` from [Releases](../../releases). Both methods require the stock FNIRSI HS-01 bootloader. Keep a separate copy of the original FNIRSI V0.3 firmware for recovery.
+
+### Linux (experimental)
+
+From the repository root, install [pySerial](https://pyserial.readthedocs.io/en/latest/pyserial.html#installation) for Python 3 (e.g. `python3 -m pip install pyserial` in a virtual environment). Connect only one HS-01. Hold the **left button nearest the tip** while connecting a USB data cable. Check that the display says `Bootloader` and your user has read/write access to the serial port (usually `/dev/ttyACM0`).
+
+```sh
+python3 tools/ember/flash_hs01.py --check
+python3 tools/ember/flash_hs01.py --flash HS01_V03.s19
+```
+
+`--check` only queries the bootloader. `--flash` **replaces the firmware**. Keep the iron on a heatproof stand and USB connected until the transfer finishes, then check the display. Acknowledgements are not a flash readback. If interrupted, re-enter `Bootloader` before retrying.
+
+The tool recognizes Ember 0.3 RC and stock FNIRSI V0.3 by SHA-256, not filename. To restore stock, pass the original FNIRSI file instead. For a trusted local build from `pack_fnirsi.py`, also pass `--sha256` with the expected digest of the packed `.s19` file. Do not use a raw `.bin` or another model's firmware.
+
+### Windows
+
+Use FNIRSI's HS-01 Firmware Update Tool.
 
 1. Get the stock HS-01 firmware and the update tool from FNIRSI first, so you can go back.
 2. Disconnect the iron. Hold the **left** button and connect USB to the computer. The screen shows `Bootloader`.
