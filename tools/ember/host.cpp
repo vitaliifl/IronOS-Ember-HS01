@@ -11,6 +11,7 @@ static uint32_t now = 0, movedAtMs = 0;
 static double   tip = 25, watts = 0;
 static bool     L = false, R = false, out = false, dead = false, stuck = false, hand = false, on = true, runawayFlag = false;
 static uint16_t volts = 200, goal = 0, pd = 0, v[oCount], saved[oCount];
+static const char *const languages[] = {"uk", "en", "ru"};
 static int      saves = 0, fails = 0, lang = 0;
 
 static void defaults() {
@@ -55,7 +56,7 @@ static void both() { tap(true, true); }
 static void check(const char *what, bool ok) { if (!ok) fails++; printf("%s %s\n", ok ? "  ok  " : "FAIL  ", what); }
 static void shot(const char *name) {
   step(40);
-  std::string p = "tools/ember/out/" + std::string(lang ? "en_" : "uk_") + name + ".pbm";
+  std::string p = "tools/ember/out/" + std::string(languages[lang]) + "_" + name + ".pbm";
   FILE       *f = fopen(p.c_str(), "w");
   fprintf(f, "P1\n128 32\n");
   for (int y = 0; y < 32; y++) { for (int x = 0; x < 128; x++) fputc(fb[x + y / 8 * 128] >> (y & 7) & 1 ? '0' : '1', f); fputc('\n', f); }
@@ -67,12 +68,15 @@ static void open(int c, int i) { holdL(); while (c--) rgt(); holdR(); while (i--
 static void home() { for (int i = 0; i < 4 && mode() != M::Standby; i++) holdL(); }
 
 int main() {
-  for (lang = 0; lang < 2; lang++) {
-    defaults(); v[oLang] = lang; now = 1000; saves = 0;
-    printf("--- %s\n", lang ? "EN" : "UK");
+  for (lang = 0; lang < 3; lang++) {
+    defaults(); now = 1000; saves = 0;
+    printf("--- %s\n", languages[lang]);
     boot(true);
     check("first start asks the language", mode() == M::Edit && v[oTarget] == 300 && v[oStep] == 5);
+    for (int i = 0; i < lang; i++) rgt();
+    check("select language", v[oLang] == lang);
     shot("language"); holdR(); home();
+    check("language saved", saved[oLang] == lang);
     check("ready, heater off", mode() == M::Standby && goal == 0);
     shot("ready"); tip = 309; step(400); shot("cooling"); tip = 25; step(400);
     rgt(); check("short right: +5", v[oTarget] == 305); left(); check("short left: -5", v[oTarget] == 300);
@@ -114,6 +118,8 @@ int main() {
     check("three points stored", mode() == M::CalDone && v[oCal] == 160 && v[oCal + 1] == 260 && v[oCal + 2] == 360); shot("caldone");
     check("correction applied", correctTempCx10(2000) == 2100 && correctTempCx10(250) == 250);
     home();
+    open(3, 0); left(); check("previous language", v[oLang] == (lang + 2) % 3);
+    holdL(); check("cancel restores language", v[oLang] == lang); home();
     open(3, 3); check("brightness", mode() == M::Edit); shot("bright"); holdL(); home();
     open(3, 5); check("statistics", mode() == M::Stats); shot("stats"); home();
     open(3, 6); check("service, cold", mode() == M::Service && goal == 0); holdR(); check("service heats", goal == v[oTarget]); shot("service"); holdL(); check("leaving stops", goal == 0); home();

@@ -2,7 +2,7 @@
 
 **[Українською](README.uk.md)**
 
-Open-source firmware for the FNIRSI HS-01 soldering iron with a new interface in Ukrainian and English, built on [Ralim/IronOS](https://github.com/Ralim/IronOS). Current version: **0.3 RC** (release candidate).
+Open-source firmware for the FNIRSI HS-01 soldering iron with a new interface in Ukrainian, English and Russian, built on [Ralim/IronOS](https://github.com/Ralim/IronOS). Current version: **0.3 RC** (release candidate).
 
 > ## Read before installing
 > - It behaves very well on the author's own iron, but that does not guarantee the same on yours.
